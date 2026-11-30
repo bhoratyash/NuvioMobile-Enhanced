@@ -58,16 +58,31 @@ enum class DownloadConcurrencyLimit(
 }
 
 @Serializable
+enum class SmartAutoDownloadMode {
+    NextEpisode,
+    CurrentSeason,
+    Custom,
+}
+
+@Serializable
 data class SmartDownloadsSettings(
     val enabled: Boolean = false,
     val autoDeleteWatched: Boolean = false,
     val autoDownloadNext: Boolean = false,
     val autoDownloadTriggerPercent: Int = DEFAULT_TRIGGER_PERCENT,
+    val autoDownloadMode: SmartAutoDownloadMode = SmartAutoDownloadMode.NextEpisode,
+    val autoDownloadCount: Int = DEFAULT_CUSTOM_COUNT,
 ) {
     val isEnabled: Boolean
         get() = autoDeleteWatched || autoDownloadNext
 
     companion object {
+        const val MIN_CUSTOM_COUNT = 2
+        const val MAX_CUSTOM_COUNT = 20
+        const val DEFAULT_CUSTOM_COUNT = 5
+
+        fun normalizeCustomCount(count: Int): Int = count.coerceIn(MIN_CUSTOM_COUNT, MAX_CUSTOM_COUNT)
+
         const val START_TRIGGER_PERCENT = 5
         const val DEFAULT_TRIGGER_PERCENT = 25
         val TRIGGER_PERCENT_OPTIONS: List<Int> = listOf(5, 10, 25, 50, 75, 90)

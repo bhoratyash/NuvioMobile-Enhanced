@@ -16,6 +16,8 @@ object DownloadsSettingsRepository {
     private const val SMART_AUTO_DELETE_KEY = "smart_downloads_auto_delete_watched"
     private const val SMART_AUTO_NEXT_KEY = "smart_downloads_auto_download_next"
     private const val SMART_AUTO_NEXT_TRIGGER_PERCENT_KEY = "smart_downloads_auto_download_trigger_percent"
+    private const val SMART_AUTO_NEXT_MODE_KEY = "smart_downloads_auto_download_mode"
+    private const val SMART_AUTO_NEXT_COUNT_KEY = "smart_downloads_auto_download_count"
     private val _allowMobileDataDownloads = MutableStateFlow(false)
     val allowMobileDataDownloads: StateFlow<Boolean> = _allowMobileDataDownloads.asStateFlow()
 
@@ -65,6 +67,12 @@ object DownloadsSettingsRepository {
             autoDownloadTriggerPercent = DownloadsSettingsStorage.loadInt(SMART_AUTO_NEXT_TRIGGER_PERCENT_KEY)
                 ?.let(SmartDownloadsSettings::normalizeTriggerPercent)
                 ?: SmartDownloadsSettings.DEFAULT_TRIGGER_PERCENT,
+            autoDownloadMode = DownloadsSettingsStorage.loadString(SMART_AUTO_NEXT_MODE_KEY)
+                ?.let { stored -> SmartAutoDownloadMode.entries.firstOrNull { it.name == stored } }
+                ?: SmartAutoDownloadMode.NextEpisode,
+            autoDownloadCount = DownloadsSettingsStorage.loadInt(SMART_AUTO_NEXT_COUNT_KEY)
+                ?.let(SmartDownloadsSettings::normalizeCustomCount)
+                ?: SmartDownloadsSettings.DEFAULT_CUSTOM_COUNT,
         )
         _smartDownloadsPreferences.value = preferences
         _smartDownloads.value = preferences.effective()
@@ -115,6 +123,21 @@ object DownloadsSettingsRepository {
         if (_smartDownloadsPreferences.value.autoDownloadTriggerPercent == normalized) return
         DownloadsSettingsStorage.saveInt(SMART_AUTO_NEXT_TRIGGER_PERCENT_KEY, normalized)
         applySmartPreferences(_smartDownloadsPreferences.value.copy(autoDownloadTriggerPercent = normalized))
+    }
+
+    fun setSmartAutoDownloadMode(mode: SmartAutoDownloadMode) {
+        ensureLoaded()
+        if (_smartDownloadsPreferences.value.autoDownloadMode == mode) return
+        DownloadsSettingsStorage.saveString(SMART_AUTO_NEXT_MODE_KEY, mode.name)
+        applySmartPreferences(_smartDownloadsPreferences.value.copy(autoDownloadMode = mode))
+    }
+
+    fun setSmartAutoDownloadCount(count: Int) {
+        ensureLoaded()
+        val normalized = SmartDownloadsSettings.normalizeCustomCount(count)
+        if (_smartDownloadsPreferences.value.autoDownloadCount == normalized) return
+        DownloadsSettingsStorage.saveInt(SMART_AUTO_NEXT_COUNT_KEY, normalized)
+        applySmartPreferences(_smartDownloadsPreferences.value.copy(autoDownloadCount = normalized))
     }
 
     fun setAllowMobileDataDownloads(enabled: Boolean) {

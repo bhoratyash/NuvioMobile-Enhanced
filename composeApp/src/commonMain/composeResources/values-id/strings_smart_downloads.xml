@@ -7,4 +7,9 @@
     <string name="smart_downloads_auto_next_title">Unduh otomatis episode berikutnya</string>
     <string name="smart_downloads_auto_next_description">Antrekan episode berikutnya secara otomatis lewat Wi-Fi saat menonton episode yang diunduh.</string>
     <string name="smart_downloads_queued_toast">Unduhan Pintar: S%1$dE%2$d masuk antrean</string>
+    <string name="smart_downloads_mode_title">Episode yang diunduh</string>
+    <string name="smart_downloads_mode_next">Episode berikutnya</string>
+    <string name="smart_downloads_mode_season">Sisa season ini</string>
+    <string name="smart_downloads_mode_custom">Jumlah kustom</string>
+    <string name="smart_downloads_custom_count_title">Jumlah episode</string>
 </resources>

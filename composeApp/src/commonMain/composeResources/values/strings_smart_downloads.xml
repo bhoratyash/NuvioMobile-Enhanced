@@ -7,4 +7,9 @@
     <string name="smart_downloads_auto_next_title">Auto-download next episode</string>
     <string name="smart_downloads_auto_next_description">Automatically queue the next episode on Wi-Fi while watching a downloaded episode.</string>
     <string name="smart_downloads_queued_toast">Smart Downloads: queued S%1$dE%2$d</string>
+    <string name="smart_downloads_mode_title">Episodes to download</string>
+    <string name="smart_downloads_mode_next">Next episode</string>
+    <string name="smart_downloads_mode_season">Rest of this season</string>
+    <string name="smart_downloads_mode_custom">Custom amount</string>
+    <string name="smart_downloads_custom_count_title">Number of episodes</string>
 </resources>
