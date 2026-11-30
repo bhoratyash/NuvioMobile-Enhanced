@@ -1,0 +1,56 @@
+name: TV APK
+
+# Builds an installable APK for a sideload onto an Android TV, without any repository secrets. The debug
+# flavour is signed with the runner's debug key, so it installs with adb; the release build needs the
+# project's keystore properties, which only the upstream release workflow has.
+on:
+  workflow_dispatch:
+    inputs:
+      variant:
+        description: Build type to assemble
+        required: true
+        type: choice
+        options:
+          - fullDebug
+          - fullRelease
+        default: fullDebug
+  push:
+    branches:
+      - tv-build
+
+jobs:
+  build:
+    name: Assemble ${{ inputs.variant || 'fullDebug' }}
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+
+    steps:
+      - name: Check out source
+        uses: actions/checkout@v6
+
+      - name: Set up Java
+        uses: actions/setup-java@v5
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v6
+
+      - name: Set up Rust
+        run: |
+          rustup target add aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+          cargo install cargo-ndk --locked
+
+      - name: Assemble
+        run: ./gradlew ":androidApp:assemble${{ inputs.variant || 'fullDebug' }}" --stacktrace
+
+      - name: Upload APKs
+        uses: actions/upload-artifact@v7
+        with:
+          name: nuvio-tv-apk
+          path: androidApp/build/outputs/apk/full/**/*.apk
+          if-no-files-found: error
