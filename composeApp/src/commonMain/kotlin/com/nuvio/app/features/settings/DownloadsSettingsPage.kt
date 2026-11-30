@@ -1,5 +1,12 @@
 package com.nuvio.app.features.settings
 
+import com.nuvio.app.features.downloads.SmartAutoDownloadMode
+import com.nuvio.app.features.downloads.SmartDownloadsSettings
+import nuvio.composeapp.generated.resources.smart_downloads_mode_title
+import nuvio.composeapp.generated.resources.smart_downloads_mode_next
+import nuvio.composeapp.generated.resources.smart_downloads_mode_season
+import nuvio.composeapp.generated.resources.smart_downloads_mode_custom
+import nuvio.composeapp.generated.resources.smart_downloads_custom_count_title
 import androidx.compose.foundation.lazy.LazyListScope
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -52,6 +59,8 @@ internal fun LazyListScope.downloadsSettingsContent(
         val smartDownloads by DownloadsSettingsRepository.smartDownloadsPreferences.collectAsStateWithLifecycle()
         var showPicker by remember { mutableStateOf(false) }
         var showResolutionDialog by remember { mutableStateOf(false) }
+        var showSmartModeDialog by remember { mutableStateOf(false) }
+        var showSmartCountDialog by remember { mutableStateOf(false) }
 
         SettingsSection(
             title = stringResource(Res.string.compose_settings_root_downloads_title),
@@ -74,6 +83,28 @@ internal fun LazyListScope.downloadsSettingsContent(
                         isTablet = isTablet,
                         onCheckedChange = DownloadsSettingsRepository::setSmartAutoDownloadNext,
                     )
+                    if (smartDownloads.autoDownloadNext) {
+                        SettingsGroupDivider(isTablet = isTablet)
+                        SettingsNavigationRow(
+                            title = stringResource(Res.string.smart_downloads_mode_title),
+                            description = smartModeLabel(smartDownloads.autoDownloadMode),
+                            isTablet = isTablet,
+                            onClick = { showSmartModeDialog = true },
+                        )
+                        if (smartDownloads.autoDownloadMode == SmartAutoDownloadMode.Custom) {
+                            SettingsGroupDivider(isTablet = isTablet)
+                            SettingsNavigationRow(
+                                title = stringResource(Res.string.smart_downloads_custom_count_title),
+                                description = pluralStringResource(
+                                    Res.plurals.downloads_episodes_count,
+                                    smartDownloads.autoDownloadCount,
+                                    smartDownloads.autoDownloadCount,
+                                ),
+                                isTablet = isTablet,
+                                onClick = { showSmartCountDialog = true },
+                            )
+                        }
+                    }
                     SettingsGroupDivider(isTablet = isTablet)
                     SettingsSwitchRow(
                         title = stringResource(Res.string.smart_downloads_auto_delete_title),
@@ -146,6 +177,34 @@ internal fun LazyListScope.downloadsSettingsContent(
             }
         }
 
+
+        if (showSmartModeDialog) {
+            SettingsChoiceDialog(
+                title = stringResource(Res.string.smart_downloads_mode_title),
+                options = SmartAutoDownloadMode.entries.toList(),
+                selected = smartDownloads.autoDownloadMode,
+                label = { smartModeLabel(it) },
+                onSelect = {
+                    DownloadsSettingsRepository.setSmartAutoDownloadMode(it)
+                    showSmartModeDialog = false
+                },
+                onDismiss = { showSmartModeDialog = false },
+            )
+        }
+
+        if (showSmartCountDialog) {
+            SettingsChoiceDialog(
+                title = stringResource(Res.string.smart_downloads_custom_count_title),
+                options = (SmartDownloadsSettings.MIN_CUSTOM_COUNT..SmartDownloadsSettings.MAX_CUSTOM_COUNT).toList(),
+                selected = smartDownloads.autoDownloadCount,
+                label = { pluralStringResource(Res.plurals.downloads_episodes_count, it, it) },
+                onSelect = {
+                    DownloadsSettingsRepository.setSmartAutoDownloadCount(it)
+                    showSmartCountDialog = false
+                },
+                onDismiss = { showSmartCountDialog = false },
+            )
+        }
 
         if (showResolutionDialog) {
             SettingsChoiceDialog(
@@ -223,3 +282,12 @@ private fun ConcurrencyLimitRow(
         )
     }
 }
+
+@Composable
+private fun smartModeLabel(mode: SmartAutoDownloadMode): String = stringResource(
+    when (mode) {
+        SmartAutoDownloadMode.NextEpisode -> Res.string.smart_downloads_mode_next
+        SmartAutoDownloadMode.CurrentSeason -> Res.string.smart_downloads_mode_season
+        SmartAutoDownloadMode.Custom -> Res.string.smart_downloads_mode_custom
+    },
+)

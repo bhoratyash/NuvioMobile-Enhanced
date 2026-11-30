@@ -38,6 +38,7 @@ import com.nuvio.app.features.discord.DiscordRpcStatus
 import com.nuvio.app.features.downloads.DownloadConcurrencyLimit
 import com.nuvio.app.features.downloads.DownloadPreferredResolution
 import com.nuvio.app.features.downloads.DownloadsSettingsRepository
+import com.nuvio.app.features.downloads.SmartAutoDownloadMode
 import com.nuvio.app.features.home.HomeCatalogSettingsRepository
 import com.nuvio.app.features.home.HomeCatalogSettingsSyncService
 import com.nuvio.app.features.home.HomeHeroStyle
@@ -464,6 +465,8 @@ internal object SettingsConfigTransfer {
         put("smart_downloads_auto_delete_watched", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDeleteWatched)
         put("smart_downloads_auto_download_next", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDownloadNext)
         put("smart_downloads_auto_download_trigger_percent", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDownloadTriggerPercent)
+        put("smart_downloads_auto_download_mode", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDownloadMode.name)
+        put("smart_downloads_auto_download_count", DownloadsSettingsRepository.smartDownloadsPreferences.value.autoDownloadCount)
         put(PREFERRED_DOWNLOAD_RESOLUTION_KEY, DownloadsSettingsRepository.preferredResolution.value.name)
         DownloadConcurrencyLimit.entries.forEach { limit ->
             put(limit.storageKey, DownloadsSettingsRepository.concurrencyLimit(limit))
@@ -485,6 +488,10 @@ internal object SettingsConfigTransfer {
         payload.boolean("smart_downloads_auto_delete_watched")?.let(DownloadsSettingsRepository::setSmartAutoDeleteWatched)
         payload.boolean("smart_downloads_auto_download_next")?.let(DownloadsSettingsRepository::setSmartAutoDownloadNext)
         payload.int("smart_downloads_auto_download_trigger_percent")?.let(DownloadsSettingsRepository::setSmartAutoDownloadTriggerPercent)
+        payload.string("smart_downloads_auto_download_mode")
+            ?.let { stored -> SmartAutoDownloadMode.entries.firstOrNull { it.name == stored } }
+            ?.let(DownloadsSettingsRepository::setSmartAutoDownloadMode)
+        payload.int("smart_downloads_auto_download_count")?.let(DownloadsSettingsRepository::setSmartAutoDownloadCount)
         payload.string(PREFERRED_DOWNLOAD_RESOLUTION_KEY)?.let {
             DownloadsSettingsRepository.setPreferredResolution(DownloadPreferredResolution.fromStorage(it))
         }
